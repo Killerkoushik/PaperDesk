@@ -1,0 +1,11 @@
+{
+  "operator": 2101,
+  "research": 2102,
+  "collector": 2103,
+  "validator": 2104,
+  "execution": 2105,
+  "registration": "/var/lib/paperdesk/operator/registration.json",
+  "archive_seal": "/var/lib/paperdesk/operator/archive-seal.json",
+  "record": "/var/lib/paperdesk/validator/eligible.json",
+  "run": "/var/lib/paperdesk/execution/attempt-1"
+}

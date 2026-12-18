@@ -1,0 +1,16 @@
+[Unit]
+Description=Grant read access to closed capture files
+After=paperdesk-capture.service
+[Service]
+User=paper-collector
+WorkingDirectory=/opt/paperdesk
+ExecStart=/usr/bin/python3 -B publish.py /var/lib/paperdesk/collector/raw research validator execution --follow
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/paperdesk/collector
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

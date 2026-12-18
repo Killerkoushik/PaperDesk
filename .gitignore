@@ -1,0 +1,38 @@
+__pycache__/
+.desk/
+.codex-attachments/
+
+# Local tooling, credentials and machine configuration
+.aws/
+.agents/
+.codex/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+policy.json
+roles.json
+credentials.json
+.venv/
+*.py[cod]
+.pytest_cache/
+
+# Build products and private runtime state
+/dist/
+/build/
+/raw/
+/runs/
+/archive/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+*.jsonl
+*.jsonl.gz
+
+# Fixed synthetic inputs required by the offline build
+!/review/phase-0-2/fixture/observed.db
+!/review/phase-0-2/fixture/raw.jsonl.gz
+!/review/synthetic-v33/observation/events.sqlite

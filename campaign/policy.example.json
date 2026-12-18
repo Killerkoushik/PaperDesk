@@ -1,0 +1,17 @@
+{
+  "rights": "",
+  "local_retention": "",
+  "capture_verified": "",
+  "fees_verified": "",
+  "rules_verified": "",
+  "valid_from": 0,
+  "expires": 0,
+  "book_event_time_verified": "",
+  "clock_source_verified": "",
+  "book_lead_ms": 8000,
+  "uncertainty_ms": null,
+  "max_requests_minute": 0,
+  "book_interval_ms": 5000,
+  "feeds": {},
+  "tariff": {}
+}

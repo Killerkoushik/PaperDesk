@@ -1,0 +1,17 @@
+[Unit]
+Description=Local paper-only observation service
+After=paperdesk-capture.service
+[Service]
+User=paper-execution
+WorkingDirectory=/opt/paperdesk
+ExecStart=/usr/bin/python3 -B -m campaign watch /var/lib/paperdesk/execution/attempt-1 --archive /var/lib/paperdesk/collector/raw --policy /var/lib/paperdesk/operator/policy.json
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/paperdesk/execution
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

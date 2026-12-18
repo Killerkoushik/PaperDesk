@@ -1,0 +1,15 @@
+{
+  "archive": {
+    "attempts": 43,
+    "failed": 30,
+    "bytes": 15969,
+    "head": "1102fbb13a1b7193105be63e83c030027a17855a67abb44040cb6973800beb14"
+  },
+  "valid_slots_per_pair": [
+    0,
+    11
+  ],
+  "same_disk_restore": true,
+  "incomplete_killed_writer_rejected": true,
+  "simulated_disk_full_rejected": true
+}

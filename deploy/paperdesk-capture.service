@@ -1,0 +1,16 @@
+[Unit]
+Description=Local public market recorder
+After=network-online.target
+[Service]
+User=paper-collector
+WorkingDirectory=/opt/paperdesk
+ExecStart=/usr/bin/python3 -B -m campaign capture /var/lib/paperdesk/collector/raw --policy /var/lib/paperdesk/operator/policy.json
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/paperdesk/collector
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=60
+[Install]
+WantedBy=multi-user.target
