@@ -174,3 +174,8 @@ dialog .statrow b{overflow-wrap:anywhere;text-align:right}
 @media(max-width:940px){.tiles{grid-template-columns:32px repeat(15,1fr);padding:0 10px 10px}.tiles b{grid-row:span 2}.tiles button{height:25px}}
 @media(max-width:740px){nav{gap:6px}.feed .market{padding:10px 7px}.feedhead h2{font-size:19px}.reading{padding:10px 12px}.feed .market .quote{font-size:11px}.ladder{font-size:11px;padding:0 8px 10px}.feedplot{margin-left:80px}.feedaxis{margin-left:76px}.tiles{grid-template-columns:30px repeat(10,1fr);gap:3px}.tiles b{grid-row:span 3}.feedplot svg{height:165px}}
 @media(max-width:420px){nav .icon{display:none}.ladder{font-size:10px}.tools{gap:5px}.brand{font-size:16px;gap:6px}.tools .tag{font-size:10px}}
+.telemetry{display:grid;grid-template-columns:repeat(5,1fr) 1.45fr;margin-bottom:14px;padding:15px 18px;gap:12px}
+.telemetry b{display:block;margin-top:5px;font:13px var(--mono)}
+@media(min-width:741px) and (max-width:1050px){nav .icon{display:none}.top{gap:14px}nav{gap:13px}#clock{display:none}}
+@media(max-width:920px){.telemetry{grid-template-columns:1fr 1fr 1.4fr}}
+@media(max-width:650px){.telemetry{grid-template-columns:1fr 1.4fr}.telemetry b{font-size:11px}nav .icon{display:none}nav{gap:5px;font-size:12px}}

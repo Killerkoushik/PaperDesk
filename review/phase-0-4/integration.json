@@ -1,0 +1,38 @@
+{
+  "source": "synthetic",
+  "eligible": false,
+  "history_days": 585,
+  "historical_hours": {
+    "BTC/INR": 14040,
+    "ETH/INR": 14040,
+    "SOL/INR": 14040
+  },
+  "attempts": 262,
+  "market_sha256": "558937b507b38e108f2d387f840304e2a6e5dfecbab3fad522a535140319846b",
+  "coverage": {
+    "BTC/INR": 10,
+    "ETH/INR": 11,
+    "SOL/INR": 11
+  },
+  "slots": 12,
+  "failures": {
+    "HTTP 429": 1,
+    "crossed": 1,
+    "clock uncertainty exceeds limit": 1,
+    "HTTP 503": 3,
+    "open circuit": 2
+  },
+  "observed_digest": "f471c5133ef36d5665c25687ef2276143bcdda5acc51fdc4827dcc04ec6ef361",
+  "rebuilt": true,
+  "restored": true,
+  "news_digest": "2bbedb2269315e2a9fb0b2e85aa8397438bf34120a47c0a6725c14ffb64941cb",
+  "short_studies": {
+    "Pending": 7,
+    "Incomplete": 2
+  },
+  "long_studies": {
+    "Pending": 7,
+    "Complete": 2
+  },
+  "local_notifications": 5
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=Paper Desk nightly backup schedule
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+Persistent=yes
+[Install]
+WantedBy=timers.target

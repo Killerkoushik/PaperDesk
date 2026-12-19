@@ -2,6 +2,10 @@
 
 The offline service and the campaign software implement separate parts of the [v3.3 design](docs/superpowers/specs/2026-12-17-paper-desk-v3.3-design.md). Neither can place a real order. The default run uses only synthetic fixtures and needs no network connection or credentials.
 
+## R2 offline integration
+
+Open [PaperDesk.html](PaperDesk.html) and choose **News** for the event study and feed-health rehearsal. The optional [updating synthetic dashboard](docs/observed.md) uses a read-only SQLite view. See [market collection](docs/collector.md), [news analysis](docs/news.md), [alerts and backups](docs/operations.md) and the [release report](review/phase-0-4/REPORT.md). No external notification or data source is enabled by default. Encrypted backups and their tests require Python cryptography.
+
 ## Offline feed rehearsal
 
 Open [PaperDesk.html](PaperDesk.html) and choose **Feeds** to inspect the three synthetic INR books, compare 30 days of coverage and simulate eight feed conditions. The rehearsal is isolated from the paper ledger. See the [verification report and rebuild instructions](review/phase-0-2/REPORT.md).

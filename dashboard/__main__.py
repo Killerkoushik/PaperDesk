@@ -4,6 +4,8 @@ import hashlib
 import secrets
 import json
 import socket
+import sqlite3
+import time
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -82,7 +84,13 @@ def fixture_bytes():
     return body
 
 
-def page(token=None):
+def page(token=None,observed=False,news=None):
+    from campaign import news as intelligence
+    try:
+        report=intelligence.load(news) if news else intelligence.demo()
+    except (OSError,ValueError,sqlite3.Error,TypeError,KeyError):
+        report=None
+    news_data=json.dumps(report,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
     template = (HERE/'view.html').read_text()
     data = json.dumps(snapshot(), default=float, separators=(',',':')).replace('<', r'\u003c')
     try:
@@ -90,22 +98,13 @@ def page(token=None):
     except (OSError, ValueError):
         fixture='null'
     client='const FIXTURE_TOKEN='+json.dumps(token)+', BUNDLE='+fixture+';\n'
-    client+=(HERE/'feeds.js').read_text()+'\n'+(HERE/'app.js').read_text()
+    client+='const NEWS_DATA='+news_data+', STREAM='+json.dumps(bool(observed))+';\n'
+    client+='\n'.join((HERE/name).read_text() for name in ('feeds.js','stream.js','news.js','app.js'))
     return template.replace('/*STYLES*/',(HERE/'style.css').read_text()).replace(
         '/*CLIENT*/',client).replace('/*DATA*/',data).encode()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port',type=int,default=8765)
-    parser.add_argument('--home',type=Path,default=ROOT/'.desk')
-    parser.add_argument('--export',type=Path)
-    args = parser.parse_args()
-    token=None if args.export else secrets.token_hex(32)
-    html = page(token)
-    if args.export:
-        args.export.write_bytes(html)
-        return
+def handler(args,token,html):
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -113,15 +112,23 @@ def main():
                 return self.send_error(403)
             if self.path == '/':
                 body, mime = html, 'text/html'
-            elif self.path == '/fixtures':
+            elif self.path in ('/fixtures','/observed','/status'):
                 if not secrets.compare_digest(self.headers.get('X-Desk-Token','').encode(), token.encode()):
                     return self.send_error(403)
                 try:
-                    body,mime=fixture_bytes(),'application/json'
-                except (OSError,ValueError):
+                    mime='application/json'
+                    if self.path=='/status':
+                        body=json.dumps(status(args.home)).encode()
+                    elif self.path=='/observed':
+                        if not args.observed:
+                            return self.send_error(404)
+                        from .stream import snapshot as market_snapshot
+                        body=json.dumps(market_snapshot(args.observed,time.time_ns()//1000000),
+                                        allow_nan=False).encode()
+                    else:
+                        body=fixture_bytes()
+                except (OSError,ValueError,sqlite3.Error,TypeError,KeyError):
                     return self.send_error(503)
-            elif self.path == '/status':
-                body, mime = json.dumps(status(args.home)).encode(), 'application/json'
             else:
                 return self.send_error(404)
             self.send_response(200)
@@ -135,7 +142,26 @@ def main():
         def log_message(self,*args):
             pass
 
-    with ThreadingHTTPServer(('127.0.0.1',args.port), Handler) as server:
+    return Handler
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port',type=int,default=8765)
+    parser.add_argument('--home',type=Path,default=ROOT/'.desk')
+    parser.add_argument('--export',type=Path)
+    parser.add_argument('--observed',type=Path,help='Read synthetic SQLite stream')
+    parser.add_argument('--news',type=Path,help='Load a local synthetic news report')
+    args = parser.parse_args()
+    if args.observed and args.export:
+        parser.error('streaming requires a served dashboard')
+    token=None if args.export else secrets.token_hex(32)
+    html = page(token,args.observed,args.news)
+    if args.export:
+        args.export.write_bytes(html)
+        return
+
+    with ThreadingHTTPServer(('127.0.0.1',args.port),handler(args,token,html)) as server:
         print(f'Paper Desk · http://127.0.0.1:{args.port}',flush=True)
         try:
             server.serve_forever()

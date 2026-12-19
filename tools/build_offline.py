@@ -10,13 +10,16 @@ import tempfile
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-NAME='PaperDesk-v3.3-offline'
+NAME='PaperDesk-v3.3-offline-r2'
 CHECKS={
     'tests.txt':['-m','unittest','-v'],
     'desk.txt':['-m','desk','demo'],
     'collector.txt':['review/phase-0-2/collector_check.py'],
     'drills.json':['review/phase-0-3/drills.py'],
     'isolation.txt':['review/phase-0-audit/check_isolation.py'],
+    'recovery.json':['-m','operations.recovery'],
+    'faults.json':['-m','operations.faults'],
+    'integration.json':['-m','operations.rehearse','../rehearsal'],
     'campaign.txt':['-u','-m','campaign.check','../fresh'],
     'replay.json':['-m','campaign','audit','../fresh/observation'],
 }
@@ -59,6 +62,18 @@ def package(root,out):
         raise ValueError('suite did not pass')
     if json.loads((checks/'drills.json').read_text())!=json.loads((root/'review/phase-0-3/results.json').read_text()):
         raise ValueError('drill evidence changed')
+    recovery=json.loads((checks/'recovery.json').read_text())
+    if not (recovery['raw_verified'] and recovery['seconds']<=120 and
+            recovery['restarts']==1 and recovery['duplicate_slots']==0):
+        raise ValueError('recovery target missed')
+    fault=json.loads((checks/'faults.json').read_text())
+    if fault['external_deliveries'] or set(fault['local_alert_codes'])!={'market','quality','clock','news'}:
+        raise ValueError('notification rehearsal failed')
+    rehearsal=json.loads((checks/'integration.json').read_text())
+    if not (rehearsal['source']=='synthetic' and rehearsal['eligible'] is False
+            and rehearsal['rebuilt'] and rehearsal['restored'] and
+            rehearsal['historical_hours']==dict.fromkeys(('BTC/INR','ETH/INR','SOL/INR'),14040)):
+        raise ValueError('offline integration evidence incomplete')
     fresh=root.parent/'fresh'
     replay=json.loads((checks/'replay.json').read_text())
     if not replay['terminal'] or any(v['level']!='R1' for v in replay['terminal'].values()):
@@ -100,7 +115,7 @@ def main():
             dest=root/name
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(src,dest)
-        for script in ('app.js','feeds.js'):
+        for script in ('app.js','feeds.js','stream.js','news.js'):
             run(root,'node','--check','dashboard/'+script)
         run(root,'bash','-n','deploy/provision.sh')
         run(root,sys.executable,'-m','dashboard','--export','PaperDesk.html')

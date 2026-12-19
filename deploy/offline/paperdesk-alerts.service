@@ -1,0 +1,18 @@
+[Unit]
+Description=Paper Desk local notification receiver
+StartLimitIntervalSec=300
+StartLimitBurst=4
+[Service]
+WorkingDirectory=%h/PaperDesk
+ExecStart=/usr/bin/python3 -B -m operations.notify %h/.local/state/paperdesk/stream
+Environment=TZ=UTC
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+MemoryMax=512M
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
+[Install]
+WantedBy=default.target

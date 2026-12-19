@@ -1,0 +1,10 @@
+[Unit]
+Description=Paper Desk weekly backup verification
+[Service]
+Type=oneshot
+WorkingDirectory=%h/PaperDesk
+ExecStart=/usr/bin/python3 -B -m operations.maintenance weekly %h/.local/state/paperdesk/stream /mnt/paperdesk-weekly --key %h/.config/paperdesk/backup.key
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes

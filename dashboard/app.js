@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), pairs=Object.keys(DATA.markets), names=['Breakout','Trend','Mean reversion'], dayMS=86400000;
 const icons={
+News:'M5 4h16v15H5z M5 8H2v11h3 M8 8h10 M8 12h4 M14 12h4 M8 15h4 M14 15h4',
 Feeds:'M2 12h5l3-9 4 18 3-9h5',Monitor:'M3 3h18v14H3z M8 21h8 M12 17v4 M6 11l3-3 3 4 5-6',
 Research:'M9 3h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3 M8 14h8',
 Ledger:'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3',
@@ -48,7 +49,7 @@ const item=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`;
 const stat=(a,b)=>`<div class="statrow"><span class="muted">${a}</span><b>${b}</b></div>`;
 const iconButton=(id,title,ic=id)=>`<button id="${id}" aria-label="${title}" title="${title}" class="iconbtn">${icon(ic)}</button>`;
 function setup(){
- $('#nav').innerHTML=['Monitor','Research','Ledger','Feeds'].map(t=>`<button data-tab="${t}">${icon(t)}${t}</button>`).join('');
+ $('#nav').innerHTML=['Monitor','Research','Ledger','Feeds','News'].map(t=>`<button data-tab="${t}">${icon(t)}${t}</button>`).join('');
  $('#service').innerHTML=icon('pulse');
  $('#transport').innerHTML=iconButton('reset','Rewind replay')+iconButton('prev','Previous day')+iconButton('play','Play replay')+iconButton('next','Next day')+
  `<span id="date"></span><input id="progress" aria-label="Replay day" type="range" min="0" max="${end}"><small id="dayLabel" class="mono"></small><select id="speed" aria-label="Replay speed">${[1,2,4,8].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}×</option>`).join('')}</select>`;
@@ -56,13 +57,13 @@ function setup(){
  $('#speed').onchange=e=>{speed=+e.target.value;if(timer){stop();play()}};
  $('#reset').onclick=()=>jump(0);$('#prev').onclick=()=>jump(day-1);$('#next').onclick=()=>jump(day+1);
  $('#play').onclick=()=>{if(timer){stop();render()}else play()};
- $('#source').onclick=()=>tab==='Feeds'?feedInfo():detail('Synthetic replay','Generated BTC, ETH and SOL prices from the saved v3.3 campaign. These are simulated INR levels, not exchange quotes. Each step advances one UTC day. The three validation windows start with ₹2,000 each. The equity line adds their P&L without compounding.',[['Data','review/synthetic-v33'],['Period',date(0,true)+' – '+date(end,true)],['Actual allocation','In cash'],['Mode','Read only']]);
+ $('#source').onclick=()=>tab==='News'?detail('Fixture notices','Offline source records are replayed for research. The primary portfolio is isolated.',[]):tab==='Feeds'?(STREAM?streamInfo():feedInfo()):detail('Synthetic replay','Generated BTC, ETH and SOL prices from the saved v3.3 campaign. These are simulated INR levels, not exchange quotes. Each step advances one UTC day. The three validation windows start with ₹2,000 each. The equity line adds their P&L without compounding.',[['Data','review/synthetic-v33'],['Period',date(0,true)+' – '+date(end,true)],['Actual allocation','In cash'],['Mode','Read only']]);
  $('#service').onclick=showService;
  $('#dialog').onclick=e=>{if(e.target===$('#dialog')||e.target.closest('#close'))$('#dialog').close()};
  document.addEventListener('click',e=>{
   const el=e.target.closest('button');if(!el)return;
   const d=el.dataset;
-  if(d.tab){if(FIXTURE_TOKEN&&tab!=='Feeds')feedData=null;tab=d.tab;big=false;history.replaceState(null,'',tab==='Feeds'?'#feeds':location.pathname);render()}
+  if(d.tab){if(FIXTURE_TOKEN&&tab!=='Feeds'){feedData=null;streamData=null}tab=d.tab;big=false;history.replaceState(null,'',tab==='Feeds'?'#feeds':tab==='News'?'#news':'#'+tab.toLowerCase());render()}
   if(d.pair){pair=d.pair;render()}
   if(d.period){period=+d.period;render()}
   if(d.ma){let k=+d.ma;mas.has(k)?mas.delete(k):mas.add(k);render()}
@@ -74,13 +75,13 @@ function setup(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&big&&!$('#dialog').open){big=false;render()}});
  window.addEventListener('resize',charts);
  window.addEventListener('scroll',hideTip,true);
- if(location.hash==="#feeds")tab="Feeds";
+ tab=['Monitor','Research','Ledger','Feeds','News'].find(t=>'#'+t.toLowerCase()===location.hash)||(STREAM?'Feeds':'Monitor');
  render();clock();setInterval(clock,1000);
- if(FIXTURE_TOKEN){poll();setInterval(poll,3000);setInterval(loadFeed,5000)}
+ if(FIXTURE_TOKEN){poll();setInterval(poll,3000);setInterval(STREAM?loadStream:loadFeed,3000)}
 }
 function clock(){$('#clock').textContent=new Date().toISOString().slice(11,19)+' UTC'}
 async function poll(){
- try{const r=await fetch('/status',{cache:'no-store'});local=await r.json()}catch{local=null}
+ try{const r=await fetch('/status',{headers:{'X-Desk-Token':FIXTURE_TOKEN},cache:'no-store'});local=await r.json()}catch{local=null}
  $('#service').classList.toggle('online',!!local);
  if($('#dialog').open&&$('#liveStatus'))showService()
 }
@@ -183,11 +184,17 @@ function render(){
  hideTip();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  const feeds=tab==='Feeds';
- $('#source').textContent=feeds?'Synthetic fixture':'Synthetic replay';
+ $('#main').onclick=null;
+ $('#main').classList.toggle('news',tab==='News');
+ $('#source').textContent=feeds&&STREAM?'Synthetic stream':feeds||tab==='News'?'Synthetic fixture':'Synthetic replay';
  $('#transport').style.display=feeds||tab==='Research'?'none':'flex';
  $('#main').classList.toggle('feed',feeds);
+ if(tab==='News'){
+  stop();$('#transport').style.display='none';renderNews();return
+ }
  if(feeds){
   stop();
+  if(STREAM){loadStream();renderStream();return}
   if(!FIXTURE_TOKEN){feedData=BUNDLE;renderFeed()}
   else if(!feedData){loadFeed();renderFeed()}
   else renderFeed();

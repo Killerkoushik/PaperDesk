@@ -1,0 +1,10 @@
+[Unit]
+Description=Paper Desk nightly backup verification
+[Service]
+Type=oneshot
+WorkingDirectory=%h/PaperDesk
+ExecStart=/usr/bin/python3 -B -m operations.maintenance nightly %h/.local/state/paperdesk/stream /mnt/paperdesk-nightly
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
