@@ -107,6 +107,13 @@ def page(token=None,observed=False,news=None):
 def handler(args,token,html):
 
     class Handler(BaseHTTPRequestHandler):
+        def handle(self):
+            try:
+                super().handle()
+            except (BrokenPipeError, ConnectionResetError):
+                # A browser may abandon a pending poll or navigate away.
+                self.close_connection = True
+
         def do_GET(self):
             if self.headers.get('Host') not in (f'127.0.0.1:{args.port}',f'localhost:{args.port}'):
                 return self.send_error(403)

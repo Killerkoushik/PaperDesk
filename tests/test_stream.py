@@ -97,3 +97,11 @@ class Stream(TestCase):
             status,body=call('/observed')
         self.assertEqual(status,200)
         self.assertEqual(json.loads(body)['state'],'fresh')
+        request=b'GET / HTTP/1.0\r\nHost: localhost:8765\r\n\r\n'
+        for error in (BrokenPipeError,ConnectionResetError):
+            def disconnect(data):
+                raise error()
+            conn=SimpleNamespace(makefile=lambda *args:BytesIO(request),sendall=disconnect)
+            disconnected=service(conn,('127.0.0.1',1),None)
+            self.assertTrue(disconnected.close_connection)
+        self.assertEqual(call('/')[0],200)
